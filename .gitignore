@@ -1,0 +1,16 @@
+# Generated demo data and local state
+*.sqlite3
+*.sqlite3-*
+*.lock
+backups/
+runs/
+exports/
+archive/
+sample-data/data/
+
+# Python / OS
+__pycache__/
+*.pyc
+.venv/
+Thumbs.db
+desktop.ini

@@ -1,0 +1,69 @@
+{
+  "allowed_tools": [
+    "search_jobs",
+    "get_job_details",
+    "get_mcp_usage"
+  ],
+  "common": {
+    "locations": [
+      "United States"
+    ],
+    "sort": "added_desc",
+    "limit": 20
+  },
+  "searches": [
+    {
+      "name": "Strategy & ops",
+      "filters": {
+        "titleIncludes": [
+          "strategy",
+          "operations",
+          "chief of staff",
+          "business operations",
+          "bizops",
+          "strategic",
+          "special projects",
+          "program manager"
+        ]
+      }
+    },
+    {
+      "name": "Deployment & solutions",
+      "filters": {
+        "titleIncludes": [
+          "forward deployed",
+          "deployment strategist",
+          "solutions engineer",
+          "solutions architect",
+          "solutions consultant",
+          "implementation",
+          "technical account manager",
+          "professional services",
+          "customer engineer",
+          "integration"
+        ]
+      }
+    },
+    {
+      "name": "Product, GTM, BD, finance",
+      "filters": {
+        "titleIncludes": [
+          "product manager",
+          "product operations",
+          "pricing",
+          "monetization",
+          "go-to-market",
+          "partnerships",
+          "business development",
+          "strategic finance",
+          "corporate development",
+          "growth"
+        ],
+        "titleExcludes": [
+          "data scientist",
+          "engineer"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+company,ats,slug,careers_url,source,priority,notes
+Northwind Pay,manual,,https://example.com/careers/northwind-pay,Sample watchlist,,Fictional company for the demo
+Ledgerline,manual,,https://example.com/careers/ledgerline,Sample watchlist,,Fictional company for the demo
+Quillstack AI,manual,,https://example.com/careers/quillstack-ai,Sample watchlist,,Fictional company for the demo
+Meridian Rails,manual,,https://example.com/careers/meridian-rails,Sample watchlist,,Fictional company for the demo
+Brightvault,manual,,https://example.com/careers/brightvault,Sample watchlist,,Fictional company for the demo
+Tallybook,manual,,https://example.com/careers/tallybook,Suggested by a scan,,Not approved: suggested companies wait for the user's approval

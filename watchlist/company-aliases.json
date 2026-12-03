@@ -1,0 +1,5 @@
+{
+  "_about": "Company name variants that are the same employer. Key = the name used everywhere (dashboard, watchlist, rules, duplicate check, logos); value = other spellings the job sources use. Matching ignores upper/lower case and surrounding spaces, nothing else, so list each spelling. Only list true variants of ONE employer.",
+  "Northwind Pay": ["Northwind Payments", "Northwind Payments, Inc.", "NorthwindPay"],
+  "Ledgerline": ["Ledgerline Inc.", "Ledgerline Technologies"]
+}

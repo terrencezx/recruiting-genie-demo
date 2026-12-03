@@ -1,0 +1,45 @@
+{
+  "enabled": true,
+  "claude_config_dir": "~/.claude-screening",
+  "max_posted_days": 7,
+  "parallel": 3,
+  "timeout_seconds": 900,
+  "pass1": {
+    "model": "haiku",
+    "effort": "low",
+    "batch": 30,
+    "max_jobs": 800
+  },
+  "pass2": {
+    "model": "opus",
+    "effort": "medium",
+    "batch": 4,
+    "max_jobs": 350
+  },
+  "shortlist_size": 60,
+  "load_more_size": 30,
+  "labels": {
+    "model": "haiku",
+    "effort": "low",
+    "batch": 40,
+    "max_jobs": 800
+  },
+  "card_check": {
+    "model": "haiku",
+    "effort": "low",
+    "batch": 100,
+    "max_cards": 12000
+  },
+  "active_min_fit": 55,
+  "fallback_after_limit": {
+    "model": "sonnet",
+    "reread_fit": [
+      45,
+      60
+    ],
+    "reread_max": 60,
+    "runs": 3
+  },
+  "review_window_days": 14,
+  "review_window_days_watchlist": 21
+}

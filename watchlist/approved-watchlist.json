@@ -1,0 +1,7 @@
+{
+  "basis": "Sample watchlist for the public demo (fictional companies). In real use this is the user's own list of target companies.",
+  "rule": "New active monitoring requires the user's explicit approval. Discovery or a suggestion is not approval.",
+  "approved_names": ["Northwind Pay", "Ledgerline", "Quillstack AI", "Meridian Rails", "Brightvault"],
+  "source_name_mapping": {},
+  "inherited_but_not_approved": {"suggested": ["Tallybook"]}
+}

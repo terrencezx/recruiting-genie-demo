@@ -1,0 +1,96 @@
+# Recruiting Genie
+
+**An AI recruiting agent I designed and run for my own job search.** Every morning it pulls new postings from job boards, company career feeds and newsletters, has Claude read and score each one against my profile and a weighted rubric, and hands me a short, ranked review queue in a local dashboard. It never applies or messages anyone: every decision stays with me.
+
+It replaced about **3 hours a day** of checking job sites by hand.
+
+![Dashboard with today's shortlist (sample data)](docs/dashboard.png)
+
+> **This is a public demo snapshot.** The code is the real tool. The candidate profile, search settings, watchlist and every job and company in the sample data are fictional; my own profile, targets and data stay private.
+
+## The problem
+
+Searching for post-MBA strategy, operations and product roles in fintech means watching thousands of new postings a week across several boards, most of them irrelevant. Keyword alerts are either too narrow (good roles missed) or too broad (hours of skimming). And what actually matters, such as real scope, seniority, sponsorship wording or a hidden must-have, is buried in the job description.
+
+## What it does
+
+| | |
+|---|---|
+| **Finds** | Company career feeds (Greenhouse, Ashby, Lever) for an approved watchlist; HiringCafe through its official connector; NextPlay public pages; job newsletters from their public feeds. Only US / remote roles posted in the last 7 days |
+| **Screens** | A cheap AI pass sorts thousands of search cards on title, employer and place; a quick screen drops clear misfits; a stronger model reads the full job description and rates it on 7 weighted criteria with quoted evidence |
+| **Ranks** | A fixed daily shortlist: every eligible role at watchlist companies, plus the top 60 of the rest, best fit first |
+| **Tracks** | Applied / saved / skipped with reasons, application dates, networking notes per company, and a daily / weekly / monthly progress card |
+| **Learns** | Skip reasons become proposed screening rules, which take effect only after I approve them |
+
+## Results (first week of daily use)
+
+| | |
+|---|---|
+| Postings tracked | ~2,800, de-duplicated across sources |
+| New postings per morning | 500–900 |
+| Search cards sorted by the AI card check per run | ~7,000, for about $0.25 |
+| Quick screens / full AI reads per run | 800 / 350 |
+| Daily shortlist | ~60 roles worth a real look |
+| Morning run | ~95 minutes, unattended |
+| Time saved | ~3 hours a day of manual searching |
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Company feeds<br>Greenhouse / Ashby / Lever] --> D
+    B[HiringCafe<br>official connector] --> C[AI card check<br>title + employer + place]
+    C --> D
+    N[NextPlay pages<br>and newsletters] --> D
+    D[Filters: US / remote,<br>posted within 7 days,<br>de-duplication] --> E[AI quick screen<br>drops clear misfits]
+    E --> F[AI full read<br>7 weighted criteria,<br>quoted evidence]
+    F --> G[(SQLite)]
+    G --> H[Local dashboard<br>daily shortlist]
+    H -- my decisions and<br>skip reasons --> G
+```
+
+Each step is cheaper than the next, so AI tokens are spent only on jobs that survive the cheap filters.
+
+## Design decisions
+
+- **The person decides, the agent prepares.** No auto-apply, no messages, no scheduled runs. Watchlist changes, scoring weights and screening rules all need my explicit approval, and the code enforces it.
+- **Unknown stays unknown.** A rating with no evidence is null, not a guess. Fit is computed only over the criteria that have evidence, and the dashboard shows that coverage, so a sparse posting is neither punished nor flattered.
+- **Cheap filters first.** The HiringCafe connector returns at most 25 results per call and has no OR, so searches are split by phrase, industry, workplace and seniority within a call budget, and a low-cost model sorts cards before any full page is read.
+- **A fixed daily batch, not an endless feed.** The day's shortlist is locked on first load, so clearing a job doesn't pull in a replacement and the list actually ends.
+- **Sponsorship wording is flagged, not scored.** An explicit "no sponsorship" or "must be authorized to work in the US" sentence is shown on the card in the employer's own words and sorts the role last, without changing its ratings.
+- **Local-first and private.** Python standard library only, one SQLite file in a synced folder, a localhost dashboard. Personal data never goes to git; this public repo is produced by an export script with a privacy check that blocks publishing on any personal detail.
+
+## How it was built
+
+I own the product: the requirements, the scoring rubric, the screening rules and every trade-off. The code was written by AI coding agents (ChatGPT Codex for the first version, then Claude Code), working through branches and pull requests that I review and merge. The private repository had about 50 merged pull requests in its first eight days, each logged with the decision behind it.
+
+- ~9,000 lines of Python and JavaScript, including 198 automated tests
+- Python 3.10+ standard library, SQLite, plain HTML/JS; AI screening through headless Claude Code
+
+## Try the demo
+
+Needs Python 3.10+ on Windows (standard library only, no installs). Double-click:
+
+```
+Run-Demo.cmd
+```
+
+It builds a fresh sample database of fictional jobs, dated relative to today, and opens the dashboard at http://127.0.0.1:8765/. Stop it with Ctrl+C. The scanners and AI screening need real accounts and don't run in the demo.
+
+Run the tests:
+
+```
+py -3 -B -m unittest discover -s recruiting-review-queue
+```
+
+## Where things are
+
+| Path | What |
+|---|---|
+| `run_recruiting.py` | Entry point: scan → AI screening → dashboard |
+| `daily_scan.py`, `hiringcafe.py`, `nextplay_scan.py`, `newsletters.py` | Sources |
+| `screening.py` | AI card check, quick screen and full read (prompts included) |
+| `archive.py` | Keeps the working list short; archived jobs stay searchable |
+| `recruiting-review-queue/` | Database, scoring, local server, dashboard and tests |
+| `scoring-rubric.md`, `search-profile.md` | The sample rubric and search settings |
+| `sample-data/` | Fictional candidate profile and jobs for the demo |

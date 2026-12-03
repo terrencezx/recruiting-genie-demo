@@ -1,0 +1,450 @@
+{
+  "max_posted_days": 7,
+  "max_calls": 2500,
+  "max_details": 800,
+  "defaults": {
+    "location": "United States",
+    "limit": 25,
+    "max_per_company": 5
+  },
+  "lists": {
+    "fintech_industries": [
+      "Financial Technology",
+      "Banking",
+      "Insurance",
+      "Computer Software",
+      "E-Commerce",
+      "AI/ML"
+    ],
+    "fintech_title_terms": [
+      "strategy",
+      "strategic",
+      "business operations",
+      "bizops",
+      "biz ops",
+      "business planning",
+      "business management",
+      "business performance",
+      "business analyst",
+      "business analytics",
+      "business intelligence",
+      "product",
+      "GTM",
+      "go-to-market",
+      "go to market",
+      "pricing",
+      "monetization",
+      "growth",
+      "commercial",
+      "revenue",
+      "revops",
+      "sales operations",
+      "sales planning",
+      "sales enablement",
+      "partnership",
+      "partnerships",
+      "business development",
+      "market development",
+      "market expansion",
+      "international expansion",
+      "ecosystem",
+      "marketplace",
+      "finance",
+      "financial",
+      "FP&A",
+      "investment",
+      "investing",
+      "corporate development",
+      "capital markets",
+      "capital management",
+      "capital solutions",
+      "capital allocation",
+      "treasury",
+      "funding",
+      "credit",
+      "risk management",
+      "payments",
+      "lending",
+      "banking",
+      "fintech",
+      "underwriting",
+      "transformation",
+      "innovation",
+      "operational excellence",
+      "business excellence",
+      "program manager",
+      "program management",
+      "project manager",
+      "project management",
+      "chief of staff",
+      "office of the CEO",
+      "office of the COO",
+      "consultant",
+      "consulting",
+      "general manager",
+      "founding operations",
+      "founders associate",
+      "founder associate",
+      "leadership development",
+      "rotational program",
+      "management associate",
+      "MBA",
+      "data sourcing",
+      "data partnerships",
+      "customer success",
+      "customer operations",
+      "client solutions",
+      "solutions consultant",
+      "implementation manager",
+      "merchant operations",
+      "platform operations",
+      "market intelligence",
+      "competitive intelligence",
+      "decision science",
+      "portfolio management",
+      "investment banking",
+      "syndicate",
+      "forward deployed",
+      "forward-deployed",
+      "deployment strategist",
+      "deployment strategy",
+      "deployment manager",
+      "solutions engineer",
+      "solution engineer",
+      "solutions engineering",
+      "solutions architect",
+      "solution architect",
+      "implementation",
+      "technical consultant",
+      "technical account manager",
+      "professional services",
+      "customer engineer",
+      "customer engineering",
+      "integration consultant",
+      "integration engineer"
+    ]
+  },
+  "searches": [
+    {
+      "name": "FinTech - broad",
+      "source": "hiringcafe-broad",
+      "keywords": "fintech_title_terms",
+      "industries": "fintech_industries",
+      "split": true
+    },
+    {
+      "name": "Fintech - broad - temp",
+      "source": "hiringcafe-temporary",
+      "keywords": "fintech_title_terms",
+      "industries": "fintech_industries",
+      "args": {
+        "employment_types": [
+          "Part Time",
+          "Internship",
+          "Contract"
+        ]
+      },
+      "split": true
+    },
+    {
+      "name": "Semantic: Strategy & Operations",
+      "source": "hiringcafe-semantic",
+      "track": "Strategy & Operations, Business Operations, Corporate Strategy, Business Planning, Strategic Initiatives, Chief of Staff, Business Transformation. Associate through director, plus analyst at attractive companies. (1,729 jobs on the site)",
+      "keywords": [
+        "strategy and operations",
+        "strategy & operations",
+        "business operations",
+        "corporate strategy",
+        "business planning",
+        "strategic initiatives",
+        "chief of staff",
+        "business transformation",
+        "AI transformation"
+      ],
+      "args": {
+        "employment_types": [
+          "Full Time"
+        ]
+      }
+    },
+    {
+      "name": "Semantic: GTM & Revenue Strategy",
+      "source": "hiringcafe-semantic",
+      "track": "GTM Strategy, Sales Strategy & Operations, Revenue Operations, Commercial Strategy, Pricing, Monetization, Growth. Same level range. (1,785 jobs)",
+      "keywords": [
+        "GTM strategy",
+        "go-to-market strategy",
+        "sales strategy",
+        "sales operations",
+        "revenue operations",
+        "commercial strategy",
+        "pricing",
+        "monetization",
+        "growth strategy"
+      ],
+      "args": {
+        "employment_types": [
+          "Full Time"
+        ]
+      }
+    },
+    {
+      "name": "Semantic: Product Management & Strategy",
+      "source": "hiringcafe-semantic",
+      "track": "Product Management, Product Strategy, Product Operations, Product Marketing, Monetization, Marketplace Operations, Product Commercialization. Same level range. (2,038 jobs)",
+      "keywords": [
+        "product manager",
+        "product management",
+        "product strategy",
+        "product operations",
+        "product marketing",
+        "marketplace operations",
+        "product commercialization"
+      ],
+      "args": {
+        "employment_types": [
+          "Full Time"
+        ]
+      }
+    },
+    {
+      "name": "Semantic: Business Development & Partnerships",
+      "source": "hiringcafe-semantic",
+      "track": "Business Development, Strategic Partnerships, Financial Partnerships, Banking Partnerships, Platform Partnerships, Market Expansion. Same level range. (1,600 jobs)",
+      "keywords": [
+        "business development",
+        "strategic partnerships",
+        "financial partnerships",
+        "banking partnerships",
+        "platform partnerships",
+        "partnerships manager",
+        "market expansion"
+      ],
+      "args": {
+        "employment_types": [
+          "Full Time"
+        ]
+      }
+    },
+    {
+      "name": "Semantic: Strategic Finance & Corporate Development",
+      "source": "hiringcafe-semantic",
+      "track": "Strategic Finance, Corporate Development, FP&A, Treasury, Capital Markets, Funding Strategy, Payments, Lending, Credit Strategy. Same level range. (1,911 jobs)",
+      "keywords": [
+        "strategic finance",
+        "corporate development",
+        "FP&A",
+        "treasury",
+        "capital markets",
+        "funding strategy",
+        "payments strategy",
+        "lending",
+        "credit strategy"
+      ],
+      "args": {
+        "employment_types": [
+          "Full Time"
+        ]
+      }
+    },
+    {
+      "name": "Semantic: Analytics, Consulting & Customer Solutions",
+      "source": "hiringcafe-semantic",
+      "track": "Business Analytics, Data Strategy, Data Sourcing, Market Intelligence, Program Management, Consulting, Customer Success, Client Solutions. Same level range. (2,728 jobs)",
+      "keywords": [
+        "business analytics",
+        "data strategy",
+        "data sourcing",
+        "market intelligence",
+        "program manager",
+        "strategy consultant",
+        "customer success",
+        "client solutions"
+      ],
+      "args": {
+        "employment_types": [
+          "Full Time"
+        ]
+      }
+    },
+    {
+      "name": "Semantic: MBA Leadership, Rotational & General Management",
+      "source": "hiringcafe-semantic",
+      "track": "MBA leadership development and rotational programs, general management, startup operations, including early recruiting for 2027 graduates. Seniority kept flexible. (986 jobs)",
+      "keywords": [
+        "MBA",
+        "leadership development program",
+        "rotational program",
+        "general manager",
+        "founding operations",
+        "startup operations",
+        "2027 MBA"
+      ],
+      "args": {
+        "employment_types": [
+          "Full Time"
+        ]
+      }
+    },
+    {
+      "name": "Semantic: Forward Deployment, Solutions & Implementation",
+      "source": "hiringcafe-semantic",
+      "track": "Forward deployment and deployment strategy, solutions engineering and consulting, implementation, technical consulting, customer engineering, technical account management, professional services, integration. Fintech and enterprise AI/software serving financial institutions prioritized; forward-deployed engineering and solutions architecture included where financial-services expertise transfers. No assumption of production software engineering experience. (1,020 jobs)",
+      "keywords": [
+        "forward deployed",
+        "deployment strategist",
+        "solutions engineer",
+        "solutions consultant",
+        "implementation manager",
+        "technical consultant",
+        "customer engineer",
+        "technical account manager",
+        "professional services",
+        "integration consultant",
+        "AI deployment"
+      ],
+      "args": {
+        "employment_types": [
+          "Full Time"
+        ]
+      }
+    },
+    {
+      "name": "Department: Business Operations",
+      "source": "hiringcafe-semantic",
+      "keywords": [
+        ""
+      ],
+      "track": "All recent full-time US jobs HiringCafe files under Business Operations, from public, private and mutual employers (government and non-profit left out, the user, 2026-12-01). No keyword: catches roles whose titles don't use the user's phrases; the card check sorts them.",
+      "args": {
+        "departments": [
+          "Business Operations"
+        ],
+        "organization_types": [
+          "public",
+          "private",
+          "cooperative / mutual"
+        ],
+        "employment_types": [
+          "Full Time"
+        ]
+      }
+    },
+    {
+      "name": "Department: Business Development",
+      "source": "hiringcafe-semantic",
+      "keywords": [
+        ""
+      ],
+      "track": "All recent full-time US jobs HiringCafe files under Business Development, from public, private and mutual employers (government and non-profit left out, the user, 2026-12-01). No keyword: catches roles whose titles don't use the user's phrases; the card check sorts them.",
+      "args": {
+        "departments": [
+          "Business Development"
+        ],
+        "organization_types": [
+          "public",
+          "private",
+          "cooperative / mutual"
+        ],
+        "employment_types": [
+          "Full Time"
+        ]
+      }
+    },
+    {
+      "name": "Department: Product Management",
+      "source": "hiringcafe-semantic",
+      "keywords": [
+        ""
+      ],
+      "track": "All recent full-time US jobs HiringCafe files under Product Management, from public, private and mutual employers (government and non-profit left out, the user, 2026-12-01). No keyword: catches roles whose titles don't use the user's phrases; the card check sorts them.",
+      "args": {
+        "departments": [
+          "Product Management"
+        ],
+        "organization_types": [
+          "public",
+          "private",
+          "cooperative / mutual"
+        ],
+        "employment_types": [
+          "Full Time"
+        ]
+      }
+    },
+    {
+      "name": "Department: Finance and Accounting",
+      "source": "hiringcafe-semantic",
+      "keywords": [
+        ""
+      ],
+      "track": "All recent full-time US jobs HiringCafe files under Finance and Accounting, from public, private and mutual employers (government and non-profit left out, the user, 2026-12-01). No keyword: catches roles whose titles don't use the user's phrases; the card check sorts them.",
+      "args": {
+        "departments": [
+          "Finance and Accounting"
+        ],
+        "organization_types": [
+          "public",
+          "private",
+          "cooperative / mutual"
+        ],
+        "employment_types": [
+          "Full Time"
+        ]
+      }
+    },
+    {
+      "name": "Department: Project and Program Management",
+      "source": "hiringcafe-semantic",
+      "keywords": [
+        ""
+      ],
+      "track": "All recent full-time US jobs HiringCafe files under Project and Program Management, from public, private and mutual employers (government and non-profit left out, the user, 2026-12-01). No keyword: catches roles whose titles don't use the user's phrases; the card check sorts them.",
+      "args": {
+        "departments": [
+          "Project and Program Management"
+        ],
+        "organization_types": [
+          "public",
+          "private",
+          "cooperative / mutual"
+        ],
+        "employment_types": [
+          "Full Time"
+        ]
+      }
+    },
+    {
+      "name": "Department: Data and Analytics",
+      "source": "hiringcafe-semantic",
+      "keywords": [
+        ""
+      ],
+      "track": "All recent full-time US jobs HiringCafe files under Data and Analytics, from public, private and mutual employers (government and non-profit left out, the user, 2026-12-01). No keyword: catches roles whose titles don't use the user's phrases; the card check sorts them.",
+      "args": {
+        "departments": [
+          "Data and Analytics"
+        ],
+        "organization_types": [
+          "public",
+          "private",
+          "cooperative / mutual"
+        ],
+        "employment_types": [
+          "Full Time"
+        ]
+      }
+    }
+  ],
+  "watchlist_companies": {
+    "Cinderford": "Cinderford Rewards",
+    "Pellmere": "Pellmere",
+    "Brookmore": "Brookmore Service",
+    "Ivymere": "Ivymere",
+    "Aldercroft": "Aldercroft",
+    "Ivyridge": "Ivyridge"
+  },
+  "manual_only": {
+    "Cindermere": "Careers site behind a bot check; HiringCafe lists no US Cindermere jobs (checked 2026-11-26)."
+  }
+}
