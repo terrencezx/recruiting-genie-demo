@@ -12,6 +12,18 @@ It replaced about **3 hours a day** of checking job sites by hand.
 
 Searching for post-MBA roles means watching thousands of new postings a week across several boards, most of them irrelevant. Keyword alerts are either too narrow (good roles missed) or too broad (hours of skimming). And what actually matters, such as real scope, seniority, sponsorship wording or a hidden must-have, is buried in the job description.
 
+## What it is
+
+A one-stop job search engine. Each morning a local dashboard shortlists the **60 best-matched roles plus every relevant role at my watchlist companies**, and shows what I need to decide on each: location, visa sponsorship, salary, and the case for and against. It also keeps track of every role I act on (applied, interviewing, rejected) and every conversation and networking outreach with each company, so the record can be analysed later to sharpen the strategy.
+
+## Impact
+
+| | |
+|---|---|
+| **Time saved** | **~3 hours a day** of checking job sites by hand |
+| **Narrowing** | ~4,600 postings tracked, cut to a daily shortlist of the top 60 plus watchlist roles |
+| **Hit rate** | About 1 in 3 roles I reviewed was worth pursuing (43 of 133) |
+
 ## What it does
 
 | | |
@@ -25,18 +37,15 @@ Searching for post-MBA roles means watching thousands of new postings a week acr
 
 ## Results: a sample week of daily use
 
-Four morning runs, 30 November to 3 December 2026.
-
 | | |
 |---|---|
-| Postings tracked | ~3,700, de-duplicated across sources |
-| New postings per morning | 510–850 |
+| Postings tracked | ~4,600, de-duplicated across sources |
+| New postings per morning | 510–910 |
 | Search cards sorted by the AI card check per run | 3,500–7,000, for $0.12–0.24 |
 | Quick screens / full AI reads per run | 465–800 / 350 |
-| AI cost per run | $5–15 at API list prices, covered by a Claude plan |
+| AI cost per run | $5–15 at API list prices, covered by a Yale Claude Enterprise plan |
 | Daily shortlist | The top 60 roles, plus every eligible role at a watchlist company |
 | Morning run | 60–100 minutes, unattended |
-| Time saved | ~3 hours a day of manual searching |
 
 ## How it works
 
