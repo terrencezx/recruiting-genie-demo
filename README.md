@@ -1,6 +1,6 @@
 # Recruiting Genie
 
-**An AI recruiting agent I designed and run for my own job search.** Every morning it pulls new postings from job boards, company career feeds and newsletters, has Claude read and score each one against my profile and a weighted rubric, and hands me a short, ranked review queue in a local dashboard. It never applies or messages anyone: every decision stays with me.
+**An AI recruiting agent I designed and run for my own job search.** Every morning it pulls new postings straight from the career sites of the companies on my watchlist, plus job boards and job newsletters, has Claude read and score each one against my profile and a weighted rubric, and hands me a short, ranked review queue in a local dashboard. It never applies or messages anyone: every decision stays with me.
 
 It replaced about **3 hours a day** of checking job sites by hand.
 
@@ -10,13 +10,14 @@ It replaced about **3 hours a day** of checking job sites by hand.
 
 ## The problem
 
-Searching for post-MBA strategy, operations and product roles in fintech means watching thousands of new postings a week across several boards, most of them irrelevant. Keyword alerts are either too narrow (good roles missed) or too broad (hours of skimming). And what actually matters, such as real scope, seniority, sponsorship wording or a hidden must-have, is buried in the job description.
+Searching for post-MBA roles means watching thousands of new postings a week across several boards, most of them irrelevant. Keyword alerts are either too narrow (good roles missed) or too broad (hours of skimming). And what actually matters, such as real scope, seniority, sponsorship wording or a hidden must-have, is buried in the job description.
 
 ## What it does
 
 | | |
 |---|---|
-| **Finds** | Company career feeds (Greenhouse, Ashby, Lever) for an approved watchlist; HiringCafe through its official connector; NextPlay public pages; job newsletters from their public feeds. Only US / remote roles posted in the last 7 days |
+| **Finds** | **Watchlist companies, straight from their career sites** (Greenhouse, Ashby and Lever job feeds; companies on Workday or their own sites are covered through HiringCafe searches by company name); **job boards**: HiringCafe through its official connector and NextPlay's public pages; **newsletters**: AI Operators and Ali Rohde Jobs, read from their Substack feeds |
+| **Stays timely** | Only US / remote roles posted in the last 7 days, so every role is still early enough for an application to get read. The window is one setting (`max_posted_days`) |
 | **Screens** | A cheap AI pass sorts thousands of search cards on title, employer and place; a quick screen drops clear misfits; a stronger model reads the full job description and rates it on 7 weighted criteria with quoted evidence |
 | **Ranks** | A fixed daily shortlist: every eligible role at watchlist companies, plus the top 60 of the rest, best fit first |
 | **Tracks** | Applied / saved / skipped with reasons, application dates, networking notes per company, and a daily / weekly / monthly progress card |
@@ -38,10 +39,11 @@ Searching for post-MBA strategy, operations and product roles in fintech means w
 
 ```mermaid
 flowchart LR
-    A[Company feeds<br>Greenhouse / Ashby / Lever] --> D
+    A[Watchlist career sites<br>Greenhouse / Ashby / Lever] --> D
     B[HiringCafe<br>official connector] --> C[AI card check<br>title + employer + place]
     C --> D
-    N[NextPlay pages<br>and newsletters] --> D
+    N[NextPlay pages] --> D
+    L[Newsletters<br>AI Operators, Ali Rohde Jobs] --> D
     D[Filters: US / remote,<br>posted within 7 days,<br>de-duplication] --> E[AI quick screen<br>drops clear misfits]
     E --> F[AI full read<br>7 weighted criteria,<br>quoted evidence]
     F --> G[(SQLite)]
