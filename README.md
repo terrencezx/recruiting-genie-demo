@@ -40,11 +40,11 @@ A one-stop job search engine. Each morning a local dashboard shortlists the **60
 |---|---|
 | Postings tracked | ~4,600, de-duplicated across sources |
 | New postings per morning | 510–910 |
-| Search cards sorted by the AI card check per run | 3,500–7,000, for $0.12–0.24 |
+| Search cards sorted by the AI card check per run | 3,500–7,000, for $0.11–0.24 |
 | Quick screens / full AI reads per run | 465–800 / 350 |
 | AI cost per run | $5–15 at API list prices, covered by a Yale Claude Enterprise plan |
 | Daily shortlist | The top 60 roles, plus every eligible role at a watchlist company |
-| Morning run | 60–100 minutes, unattended |
+| Morning run | 60–120 minutes, unattended |
 
 ## How it works
 
