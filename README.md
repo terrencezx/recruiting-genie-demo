@@ -8,11 +8,11 @@ It replaced about **3 hours a day** of checking job sites by hand.
 
 > **This is a public demo snapshot.** The code is the real tool. The candidate profile, search settings, watchlist and every job and company in the sample data are fictional; my own profile, targets and data stay private.
 
-## The problem
+## Problem
 
 Searching for post-MBA roles means watching thousands of new postings a week across several boards, most of them irrelevant. Keyword alerts are either too narrow (good roles missed) or too broad (hours of skimming). And what actually matters, such as real scope, seniority, sponsorship wording or a hidden must-have, is buried in the job description.
 
-## What it is
+## Solution
 
 A one-stop job search engine. Each morning a local dashboard shortlists the **60 best-matched roles plus every relevant role at my watchlist companies**, and shows what I need to decide on each: location, visa sponsorship, salary, and the case for and against. It also keeps track of every role I act on (applied, interviewing, rejected) and every conversation and networking outreach with each company, so the record can be analysed later to sharpen the strategy.
 
@@ -23,7 +23,7 @@ A one-stop job search engine. Each morning a local dashboard shortlists the **60
 | **Time saved** | **~3 hours a day** of checking job sites by hand |
 | **Narrowing** (first 10 days) | ~32,000 search results scanned → ~4,600 unique postings → ~4,200 AI quick screens → ~1,900 full AI reads → a daily shortlist of the top 60 plus watchlist roles |
 
-## What it does
+## Execution
 
 | | |
 |---|---|
@@ -34,7 +34,7 @@ A one-stop job search engine. Each morning a local dashboard shortlists the **60
 | **Tracks** | Applied / saved / skipped with reasons, application dates, networking notes per company, and a daily / weekly / monthly progress card |
 | **Learns** | Skip reasons become proposed screening rules, which take effect only after I approve them |
 
-## Results: a sample week of daily use
+## Results (a sample week of daily use)
 
 | | |
 |---|---|
@@ -45,7 +45,7 @@ A one-stop job search engine. Each morning a local dashboard shortlists the **60
 | Daily shortlist | The top 60 roles, plus every eligible role at a watchlist company |
 | Morning run | 60–120 minutes, unattended |
 
-## How it works
+## Workflows
 
 ```mermaid
 flowchart LR
@@ -72,7 +72,7 @@ Each step is cheaper than the next, so AI tokens are spent only on jobs that sur
 - **Sponsorship wording is flagged, not scored.** An explicit "no sponsorship" or "must be authorized to work in the US" sentence is shown on the card in the employer's own words and sorts the role last, without changing its ratings.
 - **Local-first and private.** Python standard library only, one SQLite file in a synced folder, a localhost dashboard. Personal data never goes to git; this public repo is produced by an export script with a privacy check that blocks publishing on any personal detail.
 
-## How it was built
+## Building team
 
 I own the product: the requirements, the scoring rubric, the screening rules and every trade-off. The code was written by AI coding agents (ChatGPT Codex for the first version, then Claude Code), working through branches and pull requests that I review and merge. The private repository had about 50 merged pull requests in its first eight days, each logged with the decision behind it.
 
