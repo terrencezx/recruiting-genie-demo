@@ -23,16 +23,19 @@ Searching for post-MBA roles means watching thousands of new postings a week acr
 | **Tracks** | Applied / saved / skipped with reasons, application dates, networking notes per company, and a daily / weekly / monthly progress card |
 | **Learns** | Skip reasons become proposed screening rules, which take effect only after I approve them |
 
-## Results (first week of daily use)
+## Results: a sample week of daily use
+
+Four morning runs, 30 November to 3 December 2026.
 
 | | |
 |---|---|
-| Postings tracked | ~2,800, de-duplicated across sources |
-| New postings per morning | 500–900 |
-| Search cards sorted by the AI card check per run | ~7,000, for about $0.25 |
-| Quick screens / full AI reads per run | 800 / 350 |
-| Daily shortlist | ~60 roles worth a real look |
-| Morning run | ~95 minutes, unattended |
+| Postings tracked | ~3,700, de-duplicated across sources |
+| New postings per morning | 510–850 |
+| Search cards sorted by the AI card check per run | 3,500–7,000, for $0.12–0.24 |
+| Quick screens / full AI reads per run | 465–800 / 350 |
+| AI cost per run | $5–15 at API list prices, covered by a Claude plan |
+| Daily shortlist | The top 60 roles, plus every eligible role at a watchlist company |
+| Morning run | 60–100 minutes, unattended |
 | Time saved | ~3 hours a day of manual searching |
 
 ## How it works
