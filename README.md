@@ -18,15 +18,10 @@ A one-stop job search engine. Each morning a local dashboard shortlists the **60
 
 ## Impact
 
-In the first 10 days of use:
-
 | | |
 |---|---|
 | **Time saved** | **~3 hours a day** of checking job sites by hand |
-| **Scanned** | ~32,000 job-board search results over five morning runs, plus watchlist career sites and newsletters |
-| **Tracked** | ~4,600 unique postings, de-duplicated across sources |
-| **Read by AI** | ~4,200 quick screens and ~1,900 full job-description reads, each rating backed by quoted evidence |
-| **Shortlisted** | The top 60 plus every eligible watchlist role each day: about 200 distinct roles in the first four daily shortlists |
+| **Narrowing** (first 10 days) | ~32,000 search results scanned → ~4,600 unique postings → ~4,200 AI quick screens → ~1,900 full AI reads → a daily shortlist of the top 60 plus watchlist roles |
 
 ## What it does
 
