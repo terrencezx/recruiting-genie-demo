@@ -22,7 +22,6 @@ A one-stop job search engine. Each morning a local dashboard shortlists the **60
 |---|---|
 | **Time saved** | **~3 hours a day** of checking job sites by hand |
 | **Narrowing** | ~4,600 postings tracked, cut to a daily shortlist of the top 60 plus watchlist roles |
-| **Hit rate** | About 1 in 3 roles I reviewed was worth pursuing (43 of 133) |
 
 ## What it does
 
