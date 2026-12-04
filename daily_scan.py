@@ -12,11 +12,12 @@ from urllib.request import Request, urlopen
 
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/'recruiting-review-queue'))
-from review_queue import connect, ingest, canonical, WEIGHTS, fresh_or_known
+from review_queue import connect, ingest, canonical, WEIGHTS, fresh_or_known, posted_too_long_ago
 from workflow import lease, backup, import_watchlist, companies, now, update_company, default_db, db_file, LOCAL_ARCHIVE
 sys.path.insert(0,str(ROOT/'watchlist'))
-from watchlist_check import FEEDS, normalize, has, INCLUDE, us_location
+from watchlist_check import FEEDS, normalize, has, INCLUDE, us_location, places
 import progress
+import workday
 
 BROWSER_SOURCES={
  'hiringcafe-broad':1, 'hiringcafe-temporary':1, 'hiringcafe-semantic':1,  # Simplify dropped 2026-11-26 (HiringCafe covers it; Simplify+ not needed)
@@ -154,6 +155,105 @@ def feed_items(company,data):
     return output
 
 
+WORKDAY_MAX_DETAILS=60   # full Workday postings read per company per run; the rest are read on the next run
+
+
+def _cities(loc):
+    """Lower-case city names of a location text ("US - New York, NY; Austin, TX" -> {'new york','austin'})."""
+    out=set()
+    for part in places(loc):
+        for piece in re.split(r'\s+/\s+',part):
+            city=re.sub(r'^\s*(?:us|usa)\s*-\s*','',piece,flags=re.I).split(',')[0].strip().lower()
+            city=re.sub(r'\s+city$','',city)   # "New York City" = "New York"
+            if city and not re.match(r'^(united states|usa?\b|remote|\d+ locations)',city):out.add(city)
+    return out
+
+
+def same_role(db,company,title,location):
+    """A job from another source (e.g. HiringCafe) at the same company, with the same title and a city in common, not
+    yet tied to a Workday posting; else None. The Workday posting then updates that job (status, notes and the AI
+    assessment are kept) instead of adding a copy. A role in NYC and the same title in Austin stay separate cards
+    (the user, 2026-12-04)."""
+    from hiringcafe import _norm_title
+    from workflow import company_id
+    norm,cities=_norm_title(title),_cities(location)
+    for job_id,payload in db.execute('SELECT id,payload FROM jobs WHERE company_id=? AND id NOT IN (SELECT duplicate_id FROM job_redirects) ORDER BY first_seen',(company_id(company),)).fetchall():
+        p=json.loads(payload)
+        if _norm_title(p.get('role'))!=norm:continue
+        if db.execute("SELECT 1 FROM sources WHERE job_id=? AND url LIKE '%myworkdayjobs.com%'",(job_id,)).fetchone():continue
+        theirs=_cities(p.get('location'))
+        if cities&theirs or not (cities or theirs):return job_id
+    return None
+
+
+def workday_item(company,b,posting,info,day):
+    url=canonical(workday.job_url(b,posting))
+    title=info.get('title') or posting.get('title','')
+    description=info.get('jobDescription') or ''
+    location=workday.location(info,posting.get('locationsText',''))
+    posted=(info.get('startDate') or '')[:10] or workday.posted_on(posting.get('postedOn'),day)
+    salary,salary_source=pay_details('workday',{},description)
+    work=workday.workplace(info)
+    location_check=us_location(location)
+    extra={k:v for k,v in dict(salary=salary,salary_source=salary_source,workplace_type=work).items() if v}
+    return dict(company=company['name'],role=title,source_url=url,employer_url=url,platform='Official careers: workday',channel='watchlist',
+        location=location,employment_type=info.get('timeType',''),employer_requisition_id=str(info.get('jobReqId','')),
+        original_posted_at=posted or None,**extra,
+        evidence='Official feed discovery (Workday careers site); candidate fit and mandatory prerequisites need JD review.'+(' Check US location/eligible hiring entity.' if location_check is not True else '')
+          +(f' Pay as posted by employer ({salary_source}); not yet rated.' if salary else ' Pay not stated in the posting.')+(f' Workplace: {work}.' if work else ''),
+        description=_text(description),raw_description=description,evidence_level='official feed; unassessed',recommendation='Needs JD review',
+        lane='temporary / clarify hours' if re.search('part.?time|contract|intern|temporary',info.get('timeType',''),re.I) else 'full-time watch',
+        ratings=dict.fromkeys(WEIGHTS,None))
+
+
+def run_workday(db,day,company,source,b,call,sleep):
+    """One Workday company: US list -> relevant titles (same title filter as the other feeds) -> full posting for new or
+    changed ones inside the 7-day window -> import. Returns (created, reposts revived)."""
+    workday.retries=0
+    listing=workday.postings(b,call,sleep)
+    seen=dict(db.execute('SELECT url,fingerprint FROM feed_postings WHERE source=?',(source,)).fetchall())
+    stats=dict(provider='workday',board=b['url'],listed_us=len(listing),relevant=0,unchanged=0,details_read=0,deferred_to_next_run=0,
+               left_out_older_than_7_days=0,outside_us=0,matched_existing_job=0,skipped=[])
+    stamp=now();items=[];fingerprints=[]
+    for posting in listing:
+        if not posting.get('externalPath') or not preliminary(posting.get('title','')):continue
+        if us_location(posting.get('locationsText',''))is False:stats['outside_us']+=1;continue
+        stats['relevant']+=1
+        url=canonical(workday.job_url(b,posting))
+        fingerprint=hashlib.sha256(json.dumps([posting.get('title'),posting.get('locationsText'),posting.get('bulletFields')],sort_keys=True).encode()).hexdigest()
+        if seen.get(url)==fingerprint:
+            stats['unchanged']+=1;fingerprints.append((source,url,fingerprint,stamp));continue
+        known=db.execute('SELECT 1 FROM sources WHERE source_key=?',(url,)).fetchone()
+        if not known and posted_too_long_ago(dict(original_posted_at=workday.posted_on(posting.get('postedOn'),day)),day):
+            stats['left_out_older_than_7_days']+=1;continue   # no detail call for old postings we never had
+        if stats['details_read']>=WORKDAY_MAX_DETAILS:
+            stats['deferred_to_next_run']+=1;continue
+        sleep(workday.PAUSE)
+        item=workday_item(company,b,posting,workday.detail(b,posting,call),day);stats['details_read']+=1
+        fingerprints.append((source,url,fingerprint,stamp))
+        if us_location(item['location']) is False:stats['outside_us']+=1;continue
+        items.append(dict(item,observed_at=stamp))
+    created=revived=0
+    with db:
+        for item in items:   # tie to a job another source already has before the 7-day gate, so that job counts as known
+            if not db.execute('SELECT 1 FROM sources WHERE source_key=?',(item['source_url'],)).fetchone():
+                other=same_role(db,company['name'],item['role'],item['location'])
+                if other:
+                    db.execute('INSERT INTO sources VALUES(?,?,?,?,?)',(item['source_url'],item['source_url'],other,item['platform'],
+                               'Workday posting with the same company, title and city as a job from another source'))
+                    stats['matched_existing_job']+=1
+        items,too_old=fresh_or_known(db,items,day)
+        stats['left_out_older_than_7_days']+=too_old
+        for item in items:   # one at a time: an identity conflict skips that posting, not the company
+            try:
+                r=ingest(db,[item],commit=False);created+=r['created'];revived+=r.get('revived',0)
+            except ValueError as e:
+                stats['skipped'].append(dict(url=item['source_url'],error=str(e)[:200]))
+        db.executemany('INSERT INTO feed_postings VALUES(?,?,?,?) ON CONFLICT(source,url) DO UPDATE SET fingerprint=excluded.fingerprint,last_seen=excluded.last_seen',fingerprints)
+        checkpoint(db,day,source,'complete',dict(company=company['name'],created=created,imported=len(items)-len(stats['skipped']),rate_limit_waits=workday.retries,**stats))
+    return created,revived
+
+
 def checkpoint(db,day,source,status,detail):
     db.execute('INSERT INTO scan_steps VALUES(?,?,?,?,?) ON CONFLICT(day,source) DO UPDATE SET status=excluded.status,updated_at=excluded.updated_at,detail=excluded.detail',
                (day,source,status,now(),json.dumps(detail,ensure_ascii=False)))
@@ -243,7 +343,8 @@ def run_nextplay(db,day,scanner):
         ok=found['stats']['pages_ok']>0 and not found['errors'] and not found['rate_limited']
         detail=dict(found['stats'],created=created,left_out_older_than_7_days=too_old,imported=len(items)-len(skipped),skipped=skipped,errors=found['errors'][:10])
         checkpoint(db,day,source,'complete' if ok else 'failed',detail)
-    return dict(nextplay='complete' if ok else 'failed',nextplay_created=created,nextplay_reposts_revived=revived,nextplay_new_candidates=len(found['items']),
+    return dict(nextplay='complete' if ok else 'failed',nextplay_via=found['stats'].get('via','public pages'),nextplay_problem=found['stats'].get('connector_problem',''),
+                nextplay_connector_found=found['stats'].get('connector_found',0),nextplay_slots_left=found['stats'].get('connector_slots_left'),nextplay_created=created,nextplay_reposts_revived=revived,nextplay_new_candidates=len(found['items']),
                 nextplay_deferred=found['stats']['deferred'],nextplay_errors=len(found['errors']))
 
 
@@ -318,7 +419,7 @@ def run_official_pages(db,day,fetch_html,sleep=None,limit=MAX_PAGES):
     return dict(official_pages='complete',official_pages_opened=stats['opened'],official_pages_filled=stats['filled'])
 
 
-def run(db,day,fetcher=fetch,only=None,nextplay=None,pages=None,hiringcafe=None,newsletters=None):
+def run(db,day,fetcher=fetch,only=None,nextplay=None,pages=None,hiringcafe=None,newsletters=None,workday_call=None,sleep=None):
     watched=plan(db,day)
     counts=dict(feeds_checked=0,unchanged=0,created=0,changed=0,failed=0,resumed=0)
     progress.stage('feeds',total=len(watched))
@@ -328,7 +429,17 @@ def run(db,day,fetcher=fetch,only=None,nextplay=None,pages=None,hiringcafe=None,
         step=db.execute('SELECT status FROM scan_steps WHERE day=? AND source=?',(day,source)).fetchone()
         if step and step['status']=='complete': counts['resumed']+=1;continue
         if only and company['name'].casefold() not in only: continue
-        provider=company.get('provider',company.get('ats',''));slug=company.get('slug','')
+        provider=(company.get('provider') or company.get('ats') or '').lower();slug=company.get('slug','')
+        board=(workday.board(slug) or workday.board(company.get('careers_url',''))) if provider=='workday' else None
+        if board:
+            try:
+                created,revived=run_workday(db,day,company,source,board,workday_call or workday.http,sleep or __import__('time').sleep)
+                counts['feeds_checked']+=1;counts['created']+=created
+                counts['reposts_revived']=counts.get('reposts_revived',0)+revived
+            except Exception as e:   # a failed Workday read leaves the company to its HiringCafe search, as before
+                with db: checkpoint(db,day,source,'failed',{'company':company['name'],'provider':'workday','error':str(e)[:500]})
+                counts['failed']+=1
+            continue
         if provider not in FEEDS or not slug:
             with db: checkpoint(db,day,source,'manual',{'company':company['name'],'careers_url':company.get('careers_url',''),'reason':'No configured public feed; browser check required'})
             continue
@@ -383,12 +494,12 @@ def run(db,day,fetcher=fetch,only=None,nextplay=None,pages=None,hiringcafe=None,
 
 def scan_all(db,day):
     """Launcher default: approved company feeds, then NextPlay public pages."""
-    import nextplay_scan, logos
+    import nextplay_scan, nextplay_connector, logos
     import web
     import hiringcafe
     import newsletters
     # The HiringCafe card check (haiku) runs on the screening account; off with --no-screen (2026-12-01).
-    counts=run(db,day,nextplay=nextplay_scan.scan,hiringcafe=lambda d,y:hiringcafe.run_connector(d,y,triage=hiringcafe.default_triage(d)),newsletters=newsletters.run,pages=lambda url:web.get(url,3_000_000,'text/html',truncate=True)[0].decode('utf-8','replace'))
+    counts=run(db,day,nextplay=lambda seen:nextplay_connector.scan(seen,db),hiringcafe=lambda d,y:hiringcafe.run_connector(d,y,triage=hiringcafe.default_triage(d)),newsletters=newsletters.run,pages=lambda url:web.get(url,3_000_000,'text/html',truncate=True)[0].decode('utf-8','replace'))
     progress.stage('logos')
     try:
         counts.update(logos.refresh(db))
@@ -428,7 +539,10 @@ def report(db,day,counts):
     status=db.execute('SELECT status FROM scan_runs WHERE day=?',(day,)).fetchone()[0]
     lines=[f'# Daily recruiting scan {day}', '',f'Status: **{status}**. Manual initiation; no recurring execution enabled.', '',
            f"This invocation: {counts.get('feeds_checked',0)} feeds checked; {counts.get('created',0)} new records; {counts.get('changed',0)} new/changed candidates; {counts.get('too_old',0)} new postings left out (posted more than 7 days ago); {counts.get('failed',0)} feed failures.",
-           *( [f"NextPlay public pages: {counts['nextplay']}; {counts.get('nextplay_new_candidates',0)} new/changed candidates, {counts.get('nextplay_created',0)} new records, {counts.get('nextplay_deferred',0)} deferred to next run."] if 'nextplay' in counts else []),
+           *( [f"NextPlay ({'official connector' if counts.get('nextplay_via')=='connector' else 'public pages'}): {counts['nextplay']}; "
+               +(f"{counts.get('nextplay_connector_found',0)} jobs found by the searches ({counts.get('nextplay_slots_left')} of 2,000 daily NextPlay slots left), " if counts.get('nextplay_via')=='connector' else '')
+               +f"{counts.get('nextplay_new_candidates',0)} new/changed candidates, {counts.get('nextplay_created',0)} new records, {counts.get('nextplay_deferred',0)} deferred to next run."
+               +(f" Connector not used: {counts['nextplay_problem']}" if counts.get('nextplay_problem') else '')] if 'nextplay' in counts else []),
            *( [f"Newsletters ({counts['newsletters']}): AI Operators: {counts.get('ai-operators','not run')}. Ali Rohde Jobs: {counts.get('ali-rohde','not run')}. "
                f"{counts.get('newsletter_imported',0)} new records, {counts.get('newsletter_already_known',0)} already found by another source ({counts.get('newsletter_revived',0)} back from the archive), {counts.get('newsletter_non_us',0)} outside the US left out, {counts.get('newsletter_pages_opened',0)} official job pages read."] if 'newsletters' in counts else []),
            *( [f"HiringCafe connector: {counts['hiringcafe']}; {counts.get('hiringcafe_calls',0)} search calls, {counts.get('hiringcafe_found',0)} found, {counts.get('hiringcafe_passed',0)} passed the US/7-day filter, {counts.get('hiringcafe_imported',0)} new records, {counts.get('hiringcafe_duplicates',0)} duplicates of other sources, {counts.get('hiringcafe_details',0)} detail lookups ({counts.get('hiringcafe_backfilled',0)} for earlier card-only jobs), {counts.get('hiringcafe_waiting',0)} waiting for details, {counts.get('hiringcafe_uncovered',0)} searches not run (call budget) or still over the 25-job cap."] if 'hiringcafe' in counts else []),

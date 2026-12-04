@@ -16,7 +16,7 @@ Searching for post-MBA roles means watching thousands of new postings a week acr
 
 | | |
 |---|---|
-| **Finds** | **Watchlist companies, straight from their career sites** (Greenhouse, Ashby and Lever job feeds; companies on Workday or their own sites are covered through HiringCafe searches by company name); **job boards**: HiringCafe through its official connector and NextPlay's public pages; **newsletters**: AI Operators and Ali Rohde Jobs, read from their Substack feeds |
+| **Finds** | **Watchlist companies, straight from their career sites** (Greenhouse, Ashby, Lever and Workday job feeds; companies on their own sites are covered through HiringCafe searches by company name); **job boards**: HiringCafe and NextPlay through their official connectors (NextPlay's public pages as a fallback); **newsletters**: AI Operators and Ali Rohde Jobs, read from their Substack feeds |
 | **Stays timely** | Only US / remote roles posted in the last 7 days, so every role is still early enough for an application to get read. The window is one setting (`max_posted_days`) |
 | **Screens** | A cheap AI pass sorts thousands of search cards on title, employer and place; a quick screen drops clear misfits; a stronger model reads the full job description and rates it on 7 weighted criteria with quoted evidence |
 | **Ranks** | A fixed daily shortlist: every eligible role at watchlist companies, plus the top 60 of the rest, best fit first |
@@ -42,10 +42,10 @@ Four morning runs, 30 November to 3 December 2026.
 
 ```mermaid
 flowchart LR
-    A[Watchlist career sites<br>Greenhouse / Ashby / Lever] --> D
+    A[Watchlist career sites<br>Greenhouse / Ashby / Lever / Workday] --> D
     B[HiringCafe<br>official connector] --> C[AI card check<br>title + employer + place]
     C --> D
-    N[NextPlay pages] --> D
+    N[NextPlay<br>official connector] --> D
     L[Newsletters<br>AI Operators, Ali Rohde Jobs] --> D
     D[Filters: US / remote,<br>posted within 7 days,<br>de-duplication] --> E[AI quick screen<br>drops clear misfits]
     E --> F[AI full read<br>7 weighted criteria,<br>quoted evidence]
@@ -69,7 +69,7 @@ Each step is cheaper than the next, so AI tokens are spent only on jobs that sur
 
 I own the product: the requirements, the scoring rubric, the screening rules and every trade-off. The code was written by AI coding agents (ChatGPT Codex for the first version, then Claude Code), working through branches and pull requests that I review and merge. The private repository had about 50 merged pull requests in its first eight days, each logged with the decision behind it.
 
-- ~9,000 lines of Python and JavaScript, including 198 automated tests
+- ~10,000 lines of Python and JavaScript, including 212 automated tests
 - Python 3.10+ standard library, SQLite, plain HTML/JS; AI screening through headless Claude Code
 
 ## Try the demo
@@ -93,7 +93,7 @@ py -3 -B -m unittest discover -s recruiting-review-queue
 | Path | What |
 |---|---|
 | `run_recruiting.py` | Entry point: scan → AI screening → dashboard |
-| `daily_scan.py`, `hiringcafe.py`, `nextplay_scan.py`, `newsletters.py` | Sources |
+| `daily_scan.py`, `workday.py`, `hiringcafe.py`, `nextplay_connector.py`, `nextplay_scan.py`, `newsletters.py` | Sources |
 | `screening.py` | AI card check, quick screen and full read (prompts included) |
 | `archive.py` | Keeps the working list short; archived jobs stay searchable |
 | `recruiting-review-queue/` | Database, scoring, local server, dashboard and tests |

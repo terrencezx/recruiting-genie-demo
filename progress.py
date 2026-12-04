@@ -22,8 +22,8 @@ import time
 # speed of 0.93 s); no official pages due; logos ~81 s; quick screen 800 jobs + full assessment 350 jobs (opus)
 # ~1,425 s together. Update these after a few more runs if the bar is consistently off.
 SCAN_STAGES = [
-    ('feeds', 'Company job feeds', 6, 0.25),
-    ('nextplay', 'NextPlay pages', 105, 1.0),
+    ('feeds', 'Company job feeds', 150, None),   # 2026-12-04: 19 JSON feeds ~6 s + 4 Workday sites ~45 list/detail calls 2 s apart
+    ('nextplay', 'NextPlay', 150, 1.0),   # 2026-12-04: 3 connector searches (~10-20 s each) + job pages 1.5 s apart
     ('newsletters', 'Newsletters', 60, None),   # 2026-12-02 estimate: 2 feeds + ~40 job pages at ~1.4 s when an issue is new
     ('hc_search', 'HiringCafe searches', 2968, 1.19),
     ('hc_triage', 'AI card check', 500, 7),   # 2026-12-02: ~7,000 cards = 70 batches of 100 (haiku, 3 at a time)

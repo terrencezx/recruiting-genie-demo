@@ -4,6 +4,7 @@
     "get_job_details",
     "get_mcp_usage"
   ],
+  "model": "haiku",
   "common": {
     "locations": [
       "United States"

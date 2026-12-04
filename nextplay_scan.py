@@ -305,15 +305,22 @@ def listed_on(days, today):
     return (today - timedelta(days=days)).isoformat() if days is not None else None
 
 
-def scan(seen, fetch_html=get_html, sleep=time.sleep, max_detail=MAX_DETAIL, today=None):
+def scan(seen, fetch_html=get_html, sleep=time.sleep, max_detail=MAX_DETAIL, today=None, listing=None, found_on=None):
     """seen: {job_url: listing_fingerprint} already processed. Returns items/fingerprints/stats; no DB writes.
-    Caller adds observed_at and null ratings before import."""
+    Caller adds observed_at and null ratings before import.
+    listing / found_on: jobs already found by the NextPlay connector (nextplay_connector.py, 2026-12-04), as
+    {job_id: {title, company, location, age_days}} / {job_id: [search names]}; the listing pages are then skipped and
+    only the job pages are read."""
     stats = dict(pages_ok=0, pages_failed=0, listed=0, recent=0, relevant=0, us_or_unclear=0,
                  already_seen=0, detail_fetched=0, deferred=0, dropped_non_us_after_detail=0)
     today = today or date.today()
-    errors, listing, found_on = [], {}, {}
+    errors = []
     rate_limited = False
-    pages = page_urls()
+    if listing is None:
+        listing, found_on, pages = {}, {}, page_urls()
+    else:
+        found_on, pages = found_on or {}, []
+        stats['pages_ok'] = 1   # the connector's search answered (run_nextplay counts this as a successful read)
     for index, url in enumerate(pages):
         progress.update(index, total=len(pages) + max_detail, note='listing pages')
         try:
@@ -381,7 +388,7 @@ def scan(seen, fetch_html=get_html, sleep=time.sleep, max_detail=MAX_DETAIL, tod
             source_url=url, platform='NextPlay', channel='opportunities',
             location=location or 'Location not listed', employment_type=employment,
             salary=detail['salary'], original_posted_at=detail['posted'] or listed_on(job['age_days'], today),
-            evidence=('NextPlay public listing (' + ', '.join(found_on.get(job_id, [])) + '); candidate fit and prerequisites need JD review.'
+            evidence=('NextPlay ' + ('public listing' if pages else 'connector search') + ' (' + ', '.join(found_on.get(job_id, [])) + '); candidate fit and prerequisites need JD review.'
                       + ('' if loc_check is True else ' Check US location / US hiring entity.')
                       + ('' if employment else ' Employment type not shown; clarify.')
                       + (f" NextPlay visa-sponsorship field: {detail['visa_sponsorship']}." if detail.get('visa_sponsorship') else '')

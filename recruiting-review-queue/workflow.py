@@ -846,16 +846,50 @@ def feed_works(provider, slug, fetch=None):
     return isinstance(data, list) if provider == 'lever' else isinstance(data, dict) and isinstance(data.get('jobs'), list)
 
 
-def _feed_for(db, ident, payload, urls, fetch=None):
-    """(changes, message) to make a monitored company checkable: its existing Greenhouse/Ashby/Lever feed, else one found
-    in the given job links (checked live), else a HiringCafe search by name. Companies listed as manual_only in
-    watchlist/hiringcafe-searches.json (Cindermere) or already searched there are left as they are."""
+FEED_PROVIDERS = ('greenhouse', 'ashby', 'lever', 'workday')
+
+
+def has_feed(payload):
+    provider = str(payload.get('provider') or '').lower()
+    if provider == 'workday':   # the slug or the careers link must be a Workday site
+        return bool(_workday().board(payload.get('slug') or '') or _workday().board(payload.get('careers_url') or ''))
+    return provider in FEED_PROVIDERS and bool(payload.get('slug'))
+
+
+def _workday():
+    import sys
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+    import workday
+    return workday
+
+
+def workday_works(board, call=None):
+    """True if the Workday careers site answers with a job list (2026-12-04)."""
+    try:
+        data = (call or _workday().http)(board['api'] + '/jobs', dict(appliedFacets={}, limit=1, offset=0, searchText=''))
+    except Exception:
+        return False
+    return isinstance(data, dict) and isinstance(data.get('jobPostings'), list)
+
+
+def _feed_for(db, ident, payload, urls, fetch=None, workday_call=None):
+    """(changes, message) to make a monitored company checkable: its existing Greenhouse/Ashby/Lever/Workday feed, else
+    one found in its careers link or job links (checked live), else a HiringCafe search by name. Companies listed as
+    manual_only in watchlist/hiringcafe-searches.json (Cindermere) or already searched there are left as they are."""
     name = payload.get('name') or ''
-    if payload.get('provider') in ('greenhouse', 'ashby', 'lever') and payload.get('slug'):
+    if has_feed(payload):
         return {}, f"{name}: its {payload['provider'].capitalize()} job feed is checked on every run."
     for provider, slug in ats_candidates(urls):
         if feed_works(provider, slug, fetch):
             return dict(provider=provider, slug=slug), f'{name}: its {provider.capitalize()} job feed is checked on every run.'
+    seen = set()
+    for url in [payload.get('careers_url')] + list(urls):
+        board = _workday().board(url or '')
+        if board and board['url'] not in seen:
+            seen.add(board['url'])
+            if workday_works(board, workday_call):
+                return dict(provider='workday', slug=board['url']), f'{name}: its Workday careers site is checked on every run.'
     searches = json.loads((REPO / 'watchlist' / 'hiringcafe-searches.json').read_text(encoding='utf-8')) if (REPO / 'watchlist' / 'hiringcafe-searches.json').exists() else {}
     listed = {k.casefold() for k in (searches.get('watchlist_companies') or {}) if not k.startswith('_')}
     manual = {k.casefold() for k in (searches.get('manual_only') or {}) if not k.startswith('_')}
@@ -874,28 +908,29 @@ def _company_urls(db, ident):
     return urls + [r[0] for r in db.execute('SELECT s.url FROM sources s JOIN jobs j ON j.id=s.job_id WHERE j.company_id=?', (ident,))]
 
 
-def setup_feed(db, ident, fetch=None):
+def setup_feed(db, ident, fetch=None, workday_call=None):
     """After monitoring is switched on (dashboard switch), make sure the scan can check the company. Returns a message."""
     row = db.execute('SELECT * FROM companies WHERE id=?', (ident,)).fetchone()
     if row is None or not row['active']:
         return ''
     payload = dict(json.loads(row['payload'] or '{}'), name=row['name'])
-    changes, message = _feed_for(db, ident, payload, _company_urls(db, ident), fetch)
+    changes, message = _feed_for(db, ident, payload, _company_urls(db, ident), fetch, workday_call)
     if changes:
         update_company(db, dict(id=ident, **changes))
     return message
 
 
-def setup_missing_feeds(db, fetch=None):
+def setup_missing_feeds(db, fetch=None, workday_call=None):
     """Launcher step (2026-12-01): monitored companies with neither a job feed nor a HiringCafe search get one, so they
-    don't sit on the "check by hand" list. Returns the names set up."""
+    don't sit on the "check by hand" list. Since 2026-12-04 a company searched on HiringCafe whose careers link is a
+    Workday site also gets its Workday feed (HiringCafe then searches it only when Workday fails). Returns the names."""
     done = []
     for row in db.execute('SELECT id,name,payload FROM companies WHERE active=1').fetchall():
         p = json.loads(row['payload'] or '{}')
-        if (p.get('provider') in ('greenhouse', 'ashby', 'lever') and p.get('slug')) or p.get('hiringcafe_name'):
+        if has_feed(p) or (p.get('hiringcafe_name') and not _workday().board(p.get('careers_url') or '')):
             continue
         before = dict(p)
-        setup_feed(db, row['id'], fetch)
+        setup_feed(db, row['id'], fetch, workday_call)
         after = json.loads(db.execute('SELECT payload FROM companies WHERE id=?', (row['id'],)).fetchone()[0])
         if after != before:
             done.append(row['name'])
